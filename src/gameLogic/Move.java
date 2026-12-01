@@ -1,5 +1,8 @@
 package gameLogic;
 
+import java.util.ArrayList;
+import java.util.Arrays;
+
 public class Move {
 
     private final Grid grid;
@@ -110,32 +113,19 @@ public class Move {
 
                 didMove |= moveToEmpty(compareRowPosition,compareColumnPosition,row,column);
 
-                //if the compare value is not 0 need to add is the following value is the same or move value it if it's different
-                if (grid.grid[compareRowPosition][compareColumnPosition] != 0) {
-                    //if the values are the same and next to each other or only separated by 0 in the row/column they should be added up
-                    if (grid.grid[compareRowPosition][compareColumnPosition] == grid.grid[row][column]) {
-                        grid.grid[compareRowPosition][compareColumnPosition] += grid.grid[row][column];
-                        grid.grid[row][column] = 0;
+                ArrayList<Integer> compareVariables = new ArrayList<Integer>(
+                        Arrays.asList(compareRowPosition, compareColumnPosition, j, 0)
+                );
 
-                        if (moveDirection.equals("up") || moveDirection.equals("down"))
-                            compareRowPosition += compareDimensionIncrement;
-                        else
-                            compareColumnPosition += compareDimensionIncrement;
+                //array output order: compareRowPosition,compareColumnPosition,j,didMove(bool in int form 0 - no, 1 -yes)
+                combineIfEqual(compareRowPosition,compareColumnPosition,row,column,moveDirection,compareVariables);
 
-                        didMove = true;
-                    }
+                compareRowPosition = compareVariables.get(0);
+                compareColumnPosition = compareVariables.get(1);
+                j = compareVariables.get(2);
+                if (compareVariables.get(3) == 1)
+                    didMove = true;
 
-                    //if the values are next to each other or only separated by 0 in the row/column but are not the same - value needs to move next to non 0 value
-                    if (grid.grid[compareRowPosition][compareColumnPosition] != grid.grid[row][column] && grid.grid[row][column] != 0 && compareColumnPosition != (compareDimensionEnd + compareDimensionIncrement)) {
-                        if (moveDirection.equals("up") || moveDirection.equals("down")) {
-                            compareRowPosition += compareDimensionIncrement;
-                            j = compareRowPosition;
-                        } else {
-                            compareColumnPosition += compareDimensionIncrement;
-                            j = compareColumnPosition;
-                        }
-                    }
-                }
             }
         }
 
@@ -159,5 +149,42 @@ public class Move {
         return false;
     }
 
+    //array output order: compareRowPosition,compareColumnPosition,j,didMove(bool in int form 0 - no, 1 -yes)
+    private ArrayList<Integer> combineIfEqual(int compareRowPosition, int compareColumnPosition, int row, int column, String moveDirection, ArrayList<Integer> compareVariables) {
+        //if the compare value is not 0 need to add is the following value is the same or move value it if it's different
+        if (grid.grid[compareRowPosition][compareColumnPosition] != 0) {
+            //if the values are the same and next to each other or only separated by 0 in the row/column they should be added up
+            if (grid.grid[compareRowPosition][compareColumnPosition] == grid.grid[row][column]) {
+                grid.grid[compareRowPosition][compareColumnPosition] += grid.grid[row][column];
+                grid.grid[row][column] = 0;
+
+                if (moveDirection.equals("up") || moveDirection.equals("down")){
+                    compareRowPosition += compareDimensionIncrement;
+                    compareVariables.set(0,compareRowPosition);
+                }
+                else {
+                    compareColumnPosition += compareDimensionIncrement;
+                    compareVariables.add(1,compareColumnPosition);
+                }
+
+                compareVariables.set(3, 1);
+            }
+
+            //if the values are next to each other or only separated by 0 in the row/column but are not the same - value needs to move next to non 0 value
+            if (grid.grid[compareRowPosition][compareColumnPosition] != grid.grid[row][column] && grid.grid[row][column] != 0 && compareColumnPosition != (compareDimensionEnd + compareDimensionIncrement)) {
+                if (moveDirection.equals("up") || moveDirection.equals("down")) {
+                    compareRowPosition += compareDimensionIncrement;
+                    compareVariables.set(0, compareRowPosition);
+                    compareVariables.set(2, compareRowPosition);
+                } else {
+                    compareColumnPosition += compareDimensionIncrement;
+                    compareVariables.set(1, compareColumnPosition);
+                    compareVariables.set(2, compareColumnPosition);
+                }
+            }
+        }
+        //array output order: compareRowPosition,compareColumnPosition,j,didMove(bool in int form 0 - no, 1 -yes)
+        return compareVariables;
+    }
 }
 
