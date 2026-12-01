@@ -46,13 +46,13 @@ public class Render {
 
     private void printLine() {
         for (int i = 0; i < grid.getHeight(); i++) {
-            System.out.print("__");
+            System.out.print("___");
         }
     }
 
     private void printCellLine() {
         for (int i = 0; i < grid.getHeight(); i++) {
-            System.out.print("__|");
+            System.out.print("___|");
         }
     }
 }
