@@ -10,11 +10,9 @@ public class Render {
     }
 
     public void printGrid() {
-        System.out.print("_");
+        System.out.print("");
 
-        for (int i = 0; i < grid.getHeight(); i++) {
-            System.out.print("______");
-        }
+        printLine();
 
         System.out.println();
 
@@ -36,16 +34,25 @@ public class Render {
 
             }
 
-
             System.out.println();
             System.out.print("|");
 
-            for (int k = 0; k < grid.getHeight(); k++) {
-                System.out.print("_____|");
-            }
+            printCellLine();
 
             System.out.println();
         }
         System.out.println();
+    }
+
+    private void printLine() {
+        for (int i = 0; i < grid.getHeight(); i++) {
+            System.out.print("__");
+        }
+    }
+
+    private void printCellLine() {
+        for (int i = 0; i < grid.getHeight(); i++) {
+            System.out.print("__|");
+        }
     }
 }
